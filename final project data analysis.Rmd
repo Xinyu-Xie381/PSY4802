@@ -1,0 +1,278 @@
+---
+title: 'PSY 4802: data analysis'
+author: "Ruiying Zhou & Xinyu Xie"
+date: "2026-11-29"
+output: html_document
+---
+
+double click the data file on the lower right panel and rename the dataset names 
+```{r}
+load("~/uni/PSY 4802 Project Dataset - ICPSR_31622/DS0003 - year 1/31622-0003-Data.rda")
+year_1_dat <- da31622.0003
+
+load("~/uni/PSY 4802 Project Dataset - ICPSR_31622/DS0004 - year 3/31622-0004-Data.rda")
+year_3_dat <- da31622.0004
+
+load("~/uni/PSY 4802 Project Dataset - ICPSR_31622/DS0005 - year 5/31622-0005-Data.rda")
+year_5_dat <- da31622.0005
+
+load("~/uni/PSY 4802 Project Dataset - ICPSR_31622/DS0009 - Year 15/31622-0009-Data.rda")
+year_15_dat <- da31622.0009
+```
+
+
+Include only maternal parenting aggravation for year 1, 3, 5 and ado depressive symptoms for year 15 
+```{r}
+library(tidyverse)
+
+year_1_dat <- year_1_dat |> dplyr::select(IDNUM, M2B20A, M2B20AX, M2B20B, M2B20BX, M2B20C, M2B20CX, M2B20D, M2B44A, M2B44B, M2B44C, M2B44D)
+
+year_3_dat <- year_3_dat |> dplyr::select(IDNUM, M3B6A, M3B6B, M3B6C, M3B6D, M3B34A, M3B34B, M3B34C, M3B34D)
+
+year_5_dat <- year_5_dat |> dplyr::select(IDNUM, M4B6A, M4B6B, M4B6C, M4B6D, M4B31A, M4B31B, M4B31C, M4B31D)
+
+year_15_dat <- year_15_dat |> dplyr::select(IDNUM, K6D2C, K6D2N, K6D2S, K6D2X, K6D2AC)
+```
+
+
+replace invalid values (other than 1, 2, 3, 4) with NA
+```{r}
+#all data are currently factors, need to convert to character format and reverse code 
+
+for (i in 2:12) {
+  year_1_dat[,i] <- as.character(year_1_dat[,i])
+  year_1_dat[,i] <- dplyr:: recode(year_1_dat[,i], "(1) 1 stragr" = 4, "(2) 2 agree" = 3, "(3) 3 disagr" = 2, "(4) 4 strdis" = 1, .default = NA_real_)
+  
+}
+
+for (i in 2:9) {
+  year_3_dat[,i] <- as.character(year_3_dat[,i])
+  year_3_dat[,i] <- recode(year_3_dat[,i], "(1) 1 strongly agree)" = 4, "(2) 2 agree" = 3, "(3) 3 disagree" = 2, "(4) 4 strongly disagree" = 1, .default = NA_real_)
+}
+
+
+for (i in 2:9) {
+  year_5_dat[,i] <- as.character(year_5_dat[,i])
+  year_5_dat[,i] <- recode(year_5_dat[,i], "(1) 1 strongly agree" = 4, "(2) 2 agree" = 3, "(3) 3 disagree" = 2, "	(4) 4 strongly disagree" = 1, .default = NA_real_)
+}
+
+
+#for adolescent depressive symptoms, question  k6d2s("I feel happy.") is a positively worded and thus coded differently 
+
+for (i in 2:6) {
+  year_15_dat[, i] <- as.character(year_15_dat[,i])
+  
+  if(colnames(year_15_dat)[i] == "K6D2S"){
+    year_15_dat[,i] <- recode(year_15_dat[,i], "(1) 1 Strongly agree" = 0, "(2) 2 Somewhat agree" = 1, "(3) 3 Somewhat disagree" = 2, "(4) 4 Strongly disagree" = 3, .default = NA_real_)
+  }
+  else{
+    year_15_dat[,i] <- recode(year_15_dat[,i], "(1) 1 Strongly agree" = 3, "(2) 2 Somewhat agree" = 2, "(3) 3 Somewhat disagree" = 1, "(4) 4 Strongly disagree" = 0, .default = NA_real_)
+  }
+}
+
+```
+
+
+Year1 data maternal aggravation contains 3 extra questions that year 3 and 5 do not have -> remove extra questions in year 1
+```{r}
+year_1_dat <- year_1_dat |> dplyr::select(!c(M2B20AX, M2B20BX, M2B20CX))
+```
+
+
+for parenting aggravation, answer for the same question were separated into diff columns based on whether moms lives with the child 
+(e.g. mm2b20a, m2b44a columns both contains answer for the same question)
+therefore, need to combine those scores into one column
+
+
+year 1 maternal parenting aggravation combined 
+```{r}
+#year 1 maternal parenting stress aggravation (4 questions)
+
+#ask r whether there is a na for question 1, if yes, use the value from the other column, if not, use value from m2b20a (both contain answer for same question)
+year_1_dat$y1_harder <- ifelse(is.na(year_1_dat$M2B20A), year_1_dat$M2B44A, year_1_dat$M2B20A)
+
+year_1_dat$y1_trapped <- ifelse(is.na(year_1_dat$M2B20B), year_1_dat$M2B44B, year_1_dat$M2B20B)
+
+year_1_dat$y1_work <- ifelse(is.na(year_1_dat$M2B20C), year_1_dat$M2B44C, year_1_dat$M2B20C)
+
+year_1_dat$y1_tired <- ifelse(is.na(year_1_dat$M2B20D), year_1_dat$M2B44D, year_1_dat$M2B20D)
+
+```
+
+year 3 maternal parenting aggravation combined
+```{r}
+year_3_dat$y3_harder <- ifelse(is.na(year_3_dat$M3B6A), year_3_dat$M3B34A, year_3_dat$M3B6A)
+
+year_3_dat$y3_trapped <- ifelse(is.na(year_3_dat$M3B6B), year_3_dat$M3B34B, year_3_dat$M3B6B)
+
+year_3_dat$y3_work <- ifelse(is.na(year_3_dat$M3B6C), year_3_dat$M3B34C, year_3_dat$M3B6C)
+
+year_3_dat$y3_tired <- ifelse(is.na(year_3_dat$M3B6D), year_3_dat$M3B34D, year_3_dat$M3B6D)
+```
+
+Year 5 maternal parenting aggravation combined
+```{r}
+year_5_dat$y5_harder <- ifelse(is.na(year_5_dat$M4B6A), year_5_dat$M4B31A, year_5_dat$M4B6A)
+
+year_5_dat$y5_trapped <- ifelse(is.na(year_5_dat$M4B6B), year_5_dat$M4B31B, year_5_dat$M4B6B)
+
+year_5_dat$y5_work <- ifelse(is.na(year_5_dat$M4B6C), year_5_dat$M4B31C, year_5_dat$M4B6C)
+
+year_5_dat$y5_tired <- ifelse(is.na(year_5_dat$M4B6D), year_5_dat$M4B31D, year_5_dat$M4B6D)
+
+```
+
+remove previous columns for all year 1, 3, 5 years before combining 3 data into 1 large data
+```{r}
+year_1_dat <- year_1_dat |> dplyr::select(IDNUM, y1_harder, y1_trapped, y1_work, y1_tired)
+
+year_3_dat <- year_3_dat |> dplyr::select(IDNUM, y3_harder, y3_trapped, y3_work, y3_tired)
+
+year_5_dat <- year_5_dat |> dplyr::select(IDNUM, y5_harder, y5_trapped, y5_work, y5_tired)
+```
+
+
+Combine the datasets from 3 different waves & year 15 depressive symptoms using participant IDs.
+```{r}
+parentingStress <- left_join(year_1_dat, year_3_dat, by = "IDNUM") |> left_join(year_5_dat, by = "IDNUM")
+
+stress_dep_dat <- left_join(parentingStress, year_15_dat, by = "IDNUM")
+
+```
+
+
+Select participants who completed the same four maternal parenting stress items across ages 1, 3, and 5, and all five depressive symptom items at age 15.
+```{r}
+nrow(stress_dep_dat) #total 4898 participants
+
+stress_dep_dat <- na.omit(stress_dep_dat)
+
+nrow(stress_dep_dat) #205 participants
+
+4898-205 #removed 4693 participants 
+```
+
+Calculate the mean of the four maternal parenting stress items at each age and the average maternal parenting stress across ages 1, 3, and 5 for each participant.
+```{r}
+
+stress_dep_dat$y1_stress_mean <- rowMeans(stress_dep_dat[, c("y1_harder", "y1_trapped", "y1_work", "y1_tired")])
+
+stress_dep_dat$y3_stress_mean <- rowMeans(stress_dep_dat[, c("y3_harder", "y3_trapped", "y3_work", "y3_tired" )])
+
+stress_dep_dat$y5_stress_mean <- rowMeans(stress_dep_dat[, c("y5_harder", "y5_trapped", "y5_work", "y5_tired")])
+
+stress_dep_dat$avg_stress <- rowMeans(stress_dep_dat[, c("y1_stress_mean", "y3_stress_mean", "y5_stress_mean")])
+
+```
+
+
+Calculate the mean of the five recorded CES-D items for each participant.
+```{r}
+colnames(stress_dep_dat)[14] <- "blues"
+
+colnames(stress_dep_dat)[15] <- "sad"
+
+colnames(stress_dep_dat)[16] <- "happy"
+
+colnames(stress_dep_dat)[17] <- "living"
+
+colnames(stress_dep_dat)[18] <- "depressed"
+
+stress_dep_dat$dep_mean <- rowMeans(stress_dep_dat[, c("blues", "sad", "happy", "living", "depressed")])
+
+```
+
+
+
+Calculate descriptive statistics and use histograms to check the distributions of the variables.
+```{r}
+nrow(stress_dep_dat) #sample size = 205
+
+library(ggplot2)
+
+#year 1 maternal parenting stress
+summary(stress_dep_dat$y1_stress_mean)
+ggplot(stress_dep_dat, aes(y1_stress_mean)) + geom_histogram() + labs(title = "Year 1 Maternal Parenting Stress Distribution", x = "Mean Stress Score", y = "Count")
+
+#year 3 maternal parenting stress
+summary(stress_dep_dat$y3_stress_mean)
+ggplot(stress_dep_dat, aes(y3_stress_mean)) + geom_histogram() + labs(title = "Year 3 Maternal Parenting Stress Distribution", x = "Mean Stress Score", y = "Count")
+
+#year 5 maternal parenting stress
+summary(stress_dep_dat$y5_stress_mean)
+ggplot(stress_dep_dat, aes(y5_stress_mean)) + geom_histogram() + labs(title = "Year 5 Maternal Parenting Stress Distribution", x = "Mean Stress Score", y = "Count")
+
+#avg maternal parenting stress across year 1, 3, 5 
+summary(stress_dep_dat$avg_stress)
+ggplot(stress_dep_dat, aes(avg_stress)) + geom_histogram() + labs(title = "Average Maternal Parenting Stress across Year 1, 3, and 5", x = "Mean Stress Score", y = "Count")
+
+
+#mean depressive symptom at year 15
+summary(stress_dep_dat$dep_mean)
+ggplot(stress_dep_dat, aes(dep_mean)) + geom_histogram() + labs(title = "Year 15 Adolescent Average Depressive Symptoms Distribution", x = "Mean Stress Score", y = "Count")
+
+```
+
+
+Calculate z scores for the parenting stress scores and depressive symptom scores. 
+
+```{r}
+stress_dep_dat$y1_stress_z <- scale(stress_dep_dat$y1_stress_mean)
+
+stress_dep_dat$y3_stress_z <- scale(stress_dep_dat$y3_stress_mean)
+
+stress_dep_dat$y5_stress_z <- scale(stress_dep_dat$y5_stress_mean)
+
+stress_dep_dat$avg_stress_z <- scale(stress_dep_dat$avg_stress)
+
+stress_dep_dat$dep_mean_z <- scale(stress_dep_dat$dep_mean)
+
+```
+
+Scores that are more than 3 standard deviations above or below the mean will be identified as outliers.
+```{r}
+stress_dep_dat$y1_stress_outlier <- stress_dep_dat$y1_stress_z > 3 | stress_dep_dat$y1_stress_z < -3
+
+
+stress_dep_dat$y3_stress_outlier <- stress_dep_dat$y3_stress_z > 3 | stress_dep_dat$y3_stress_z < -3
+
+
+stress_dep_dat$y5_stress_outlier <- stress_dep_dat$y5_stress_z > 3 | stress_dep_dat$y5_stress_z < -3
+
+stress_dep_dat$avg_stress_outlier <- stress_dep_dat$avg_stress_z > 3 | stress_dep_dat$avg_stress_z < -3
+
+
+stress_dep_dat$dep_outlier <- stress_dep_dat$dep_mean_z > 3 | stress_dep_dat$dep_mean_z < -3
+```
+
+summary function shows that there are no outliers in this data set
+```{r}
+summary(stress_dep_dat$y1_stress_outlier)
+
+summary(stress_dep_dat$y3_stress_outlier)
+
+summary(stress_dep_dat$y5_stress_outlier)
+
+summary(stress_dep_dat$avg_stress_outlier)
+
+summary(stress_dep_dat$dep_outlier)
+```
+
+
+##data analysis 
+
+Use scatterplots to examine the relationships between maternal parenting stress and depressive symptoms at age 15.
+```{r}
+#year 1 stress and depressive symptoms
+ggplot(stress_dep_dat, aes(y1_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 1 Maternal Parenting Stress and Depressive Symptoms at Age 15", x = "Mean Parenting Stress", y = "Mean Depressive Symptoms Score")
+
+#year 3 stress and depressive symptoms
+ggplot(stress_dep_dat, aes(y3_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 3 Maternal Parenting Stress and Depressive Symptoms at Age 15", x = "Mean Parenting Stress", y = "Mean Depressive Symptoms Score")
+
+#year 5 stress and depressive symptoms
+ggplot(stress_dep_dat, aes(y5_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 5 Maternal Parenting Stress and Depressive Symptoms at Age 15", x = "Mean Parenting Stress", y = "Mean Depressive Symptoms Score")
+
+#avg stress across three waves and depressive symptoms
+ggplot(stress_dep_dat, aes(avg_stress, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Average Maternal Parenting Stress and Depressive Symptoms at Age 15", x = "Mean Parenting Stress", y = "Mean Depressive Symptoms Score")
+```
+
