@@ -32,80 +32,91 @@ ggplot(penguins, aes(bill_depth_mm, bill_length_mm, color = sex))+geom_point(siz
 library(readr)
 spotifyDat <- read_csv("spotifyDat Fall26.csv")
 
-spotifyDatWide <- pivot_wider(spotifyDat, id_cols = c("artist"), names_from="song", values_from="song") 
+spotifyDatLong <- pivot_longer(spotifyDat, cols = c("popularity", "danceability", "tempo"), names_to = "song_measures", values_to = "values")
 
 ```
 
 4. 
 ```{r}
-ggplot(spotifyDat_Fall26, aes(as.factor(artist), fill = as.factor(artist)))+ geom_bar(color= "black")+ theme(axis.text.x = element_text(angle = 90, size = 4))+ labs(x= "Artist", y= "Number of Songs", title= "Artsist's Number of Songs")
+library(ggplot2)
+nrow(spotifyDat)
+
+spotifyDatTrimmed <- spotifyDat |> filter(popularity > 80)
+
+
+ggplot(spotifyDatTrimmed, aes(as.factor(artist), fill = as.factor(artist)))+ geom_bar(color= "black")+ theme(axis.text.x = element_text(angle = 90, size = 4), , legend.position = "none")+ labs(x= "Artists", y= "Number of Songs with Popularity > 80", title= "Artsist's Number of Popular Songs")
 ```
 
 5.
 
 ```{r}
-ggplot(spotifyDat, aes(popularity, tempo, fill = danceability)) + geom_point() + scale_fill_viridis()
+library(viridis)
+ggplot(spotifyDat, aes(popularity, tempo, color = danceability)) + geom_point() + scale_color_viridis(option = "magma") + labs(title = "Association between Song Tempo and Popularity by Danceability")
 ```
 
-6. 
+6. Makes new column in mtcars dataset that distinguishes if a car is fuel efficient or not
 ```{r}
-Makes new column in mtcars dataset that distinguishes if a car is fuel efficient or not
+data(mtcars)
+mtcars$fuelEfficient <- NA
 
-view(mtcars)
-for (car in mtcars) {
-  if (car$mpg > 20) {
-    mtcars$fuelEfficient[car] = "Yes"
-   else {
-    mtcars$fuelEfficient = "No"
+for (i in 1:nrow(mtcars)) {
+  if (mtcars$mpg[i] > 20) {
+    mtcars$fuelEfficient[i] <- "Yes"
   }
-  print(mtcars$fuelefficient)
+   else {
+    mtcars$fuelEfficient[i] <- "No"
+  }
 }
 ```
 
+
 7.create a facet wrap graph to generate a scatterplot of mpg and hp based on the number of cylinders a car has
 ```{r}
-(mtcars)
-ggplot(mtcars,aes(mpg,hp,color,(gear))) + geom_point() + theme_minimal() + facet_wrap(gear) 
+data(mtcars)
+
+ggplot(mtcars,aes(mpg, hp, color = as.factor(cyl))) + geom_point() + theme_minimal() + facet_wrap(~cyl)
 ```
 
 8.
 ```{r}
-ggplot(mtcars, aes(mpg, hp))+geom_bar()
+ggplot(mtcars, aes(mpg, hp))+ geom_point()
 ```
 
 9. scenario: Change the column names of the sleep dataset.
 ```{r}
 data(sleep)
-colnames(sleep)[,1]<- "extra sleep"
+colnames(sleep)[1]<- "extra sleep"
 ```
 
 10. Create a bar graph seperated and fully colored in by gender
 
 ```{r}
-ggplot(starwars, aes(eye_color, color=gender))+geom_bar()+theme(axis.text.x = element_text(angle = 90))+facet_wrap(gender)
+data(starwars)
+ggplot(starwars, aes(eye_color, fill =gender))+geom_bar()+theme(axis.text.x = element_text(angle = 90))+facet_wrap(~gender)
 ```
 
 11.
 ```{r}
-starwars %>% summary(meanMass = mean(mass), medianMass = median(Mass) modeMass = mode(mass)))
+library(modeest)
+starwars|> summarize(meanMass = mean(mass, na.rm = TRUE), medianMass = median(mass, na.rm = TRUE), modeMass = mfv(mass, na.rm = TRUE))
 ```
 
 12.
 ```{r}
 ggplot(starwars, aes(x = height, y = mass, color = species)) +
   geom_point() +
-  scale_fill_viridis(discrete = TRUE, option = "floral," name = "species ")
+  scale_color_viridis(discrete = TRUE, option = "magma")
 ```
 
 13. Create and save a function that divides all numbers in a column by 10. Test it on the starwars mass column.
 ```{r}
 divByTen<- function(number){number/10}
-starwars$mass<- divByTen
+divByTen(number = starwars$mass)
 ```
 
 14.
 ```{r}
-avgmass <- mean(starwars$mass)
+avgmass <- mean(starwars$mass, na.rm = TRUE)
 avgmass
 ```
 
@@ -120,17 +131,20 @@ ggplot(diamonds, aes(price, carat, color= cut))+ geom_point()
 
 16.
 ```{r}
-a1 <- aov(cut ~ price + color, data = diamonds)
+a1 <- aov(price ~ depth * carat, data = diamonds)
 summary(a1)
 ```
 
 17.
 ```{r}
-ChickWeightWide <- ChickWeightLong |> pivot_wider(id_cols=c("Chick", "Diet"), names_to = "Time", values_to = "Weight", names_prefix = "Day")
+data(ChickWeight)
+ChickWeightWide <- ChickWeight|> pivot_wider(id_cols=c("Chick", "Diet"), names_from = "Time", values_from = "weight", names_prefix = "Day")
 
 ```
 
 18.
 ```{r}
-billboard |> seperate(date.entered, into=c("year", "month", "day"), sep="_")
+data(billboard)
+library(tidyverse)
+billboard <- billboard |> separate(date.entered, into=c("year", "month", "day"), sep="-")
 ```
