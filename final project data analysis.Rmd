@@ -5,9 +5,12 @@ date: "2026-11-29"
 output: html_document
 ---
 
-##data cleaning 
+# Research Question 1
+Does average maternal parenting stress across ages 1, 3, and 5 predict depressive symptoms at age 15 more strongly than stress at any single age?
 
-#double click the data file on the lower right panel and rename the dataset names 
+# Data Cleaning
+## Importing Data
+double click the data file on the lower right panel and rename the dataset names 
 ```{r}
 load("~/uni/PSY 4802 Project Dataset - ICPSR_31622/DS0003 - year 1/31622-0003-Data.rda")
 year_1_dat <- da31622.0003
@@ -23,7 +26,8 @@ year_15_dat <- da31622.0009
 ```
 
 
-#Include only maternal parenting aggravation for year 1, 3, 5 and ado depressive symptoms for year 15 
+## Selecting Variables
+Include only maternal parenting aggravation for year 1, 3, 5 and ado depressive symptoms for year 15 
 ```{r}
 library(tidyverse)
 
@@ -37,7 +41,8 @@ year_15_dat <- year_15_dat |> dplyr::select(IDNUM, K6D2C, K6D2N, K6D2S, K6D2X, K
 ```
 
 
-#replace invalid values (values other than 1, 2, 3, 4) with NA
+## Recoding Responses and Invalid Values
+replace invalid values (other than 1, 2, 3, 4) with NA
 ```{r}
 #all data are currently factors, need to convert to character format and reverse code 
 
@@ -75,22 +80,23 @@ for (i in 2:6) {
 ```
 
 
-#Year1 data maternal aggravation contains 3 extra questions that year 3 and 5 do not have -> remove extra questions in year 1
+## Harmonizing Maternal Parenting Stress Items
+Year1 data maternal aggravation contains 3 extra questions that year 3 and 5 do not have -> remove extra questions in year 1
 ```{r}
 year_1_dat <- year_1_dat |> dplyr::select(!c(M2B20AX, M2B20BX, M2B20CX))
 ```
 
 
-#for parenting aggravation, answer for the same question were separated into diff columns based on whether moms lives with the child 
+## Combining Resident and Nonresident Maternal Responses
+for parenting aggravation, answer for the same question were separated into diff columns based on whether moms lives with the child 
 (e.g. mm2b20a, m2b44a columns both contains answer for the same question)
 therefore, need to combine those scores into one column
 
-
-#year 1 maternal parenting aggravation combined 
+Year 1 maternal parenting aggravation combined 
 ```{r}
 #year 1 maternal parenting stress aggravation (4 questions)
 
-#ask r whether there is a NA for question 1, if yes, use the value from the other column, if not, use value from m2b20a (both contain answer for same question)
+#ask r whether there is a na for question 1, if yes, use the value from the other column, if not, use value from m2b20a (both contain answer for same question)
 year_1_dat$y1_harder <- ifelse(is.na(year_1_dat$M2B20A), year_1_dat$M2B44A, year_1_dat$M2B20A)
 
 year_1_dat$y1_trapped <- ifelse(is.na(year_1_dat$M2B20B), year_1_dat$M2B44B, year_1_dat$M2B20B)
@@ -101,7 +107,7 @@ year_1_dat$y1_tired <- ifelse(is.na(year_1_dat$M2B20D), year_1_dat$M2B44D, year_
 
 ```
 
-#year 3 maternal parenting aggravation combined
+Year 3 maternal parenting aggravation combined
 ```{r}
 year_3_dat$y3_harder <- ifelse(is.na(year_3_dat$M3B6A), year_3_dat$M3B34A, year_3_dat$M3B6A)
 
@@ -112,7 +118,7 @@ year_3_dat$y3_work <- ifelse(is.na(year_3_dat$M3B6C), year_3_dat$M3B34C, year_3_
 year_3_dat$y3_tired <- ifelse(is.na(year_3_dat$M3B6D), year_3_dat$M3B34D, year_3_dat$M3B6D)
 ```
 
-#Year 5 maternal parenting aggravation combined
+Year 5 maternal parenting aggravation combined
 ```{r}
 year_5_dat$y5_harder <- ifelse(is.na(year_5_dat$M4B6A), year_5_dat$M4B31A, year_5_dat$M4B6A)
 
@@ -124,7 +130,9 @@ year_5_dat$y5_tired <- ifelse(is.na(year_5_dat$M4B6D), year_5_dat$M4B31D, year_5
 
 ```
 
-#remove previous columns for all year 1, 3, 5 years before combining 3 data into 1 large data
+
+## Selecting Combined Items and Merging Datasets
+Remove previous columns for all year 1, 3, 5 years before combining 3 data into 1 large data
 ```{r}
 year_1_dat <- year_1_dat |> dplyr::select(IDNUM, y1_harder, y1_trapped, y1_work, y1_tired)
 
@@ -134,7 +142,7 @@ year_5_dat <- year_5_dat |> dplyr::select(IDNUM, y5_harder, y5_trapped, y5_work,
 ```
 
 
-#Combine the datasets from 3 different waves & year 15 depressive symptoms using participant IDs.
+Combine the datasets from 3 different waves & year 15 depressive symptoms using participant IDs.
 ```{r}
 parentingStress <- left_join(year_1_dat, year_3_dat, by = "IDNUM") |> left_join(year_5_dat, by = "IDNUM")
 
@@ -143,7 +151,8 @@ stress_dep_dat <- left_join(parentingStress, year_15_dat, by = "IDNUM")
 ```
 
 
-#Select participants who completed the same four maternal parenting stress items across ages 1, 3, and 5, and all five depressive symptom items at age 15.
+## Removing Missing Data
+Select participants who completed the same four maternal parenting stress items across ages 1, 3, and 5, and all five depressive symptom items at age 15.
 ```{r}
 nrow(stress_dep_dat) #total 4898 participants
 
@@ -154,25 +163,24 @@ nrow(stress_dep_dat) #2505 participants
 4898-2505 #removed 2393 participants 
 ```
 
+
+## Calculating Maternal Parenting Stress Scores
 Calculate the mean of the four maternal parenting stress items at each age and the average maternal parenting stress across ages 1, 3, and 5 for each participant.
 ```{r}
 
-#year 1 stress mean 
 stress_dep_dat$y1_stress_mean <- rowMeans(stress_dep_dat[, c("y1_harder", "y1_trapped", "y1_work", "y1_tired")])
 
-#year 3 stress mean 
 stress_dep_dat$y3_stress_mean <- rowMeans(stress_dep_dat[, c("y3_harder", "y3_trapped", "y3_work", "y3_tired" )])
 
-#year 5 stress mean
 stress_dep_dat$y5_stress_mean <- rowMeans(stress_dep_dat[, c("y5_harder", "y5_trapped", "y5_work", "y5_tired")])
 
-#avg stress mean across 3 waves
 stress_dep_dat$avg_stress <- rowMeans(stress_dep_dat[, c("y1_stress_mean", "y3_stress_mean", "y5_stress_mean")])
 
 ```
 
 
-#Calculate the mean of the five recorded CES-D items for each participant.
+## Calculating Depressive Symptom Scores
+Calculate the mean of the five recorded CES-D items for each participant.
 ```{r}
 colnames(stress_dep_dat)[14] <- "blues"
 
@@ -189,6 +197,7 @@ stress_dep_dat$dep_mean <- rowMeans(stress_dep_dat[, c("blues", "sad", "happy", 
 ```
 
 
+## Descriptive Statistics and Distributions
 Calculate descriptive statistics and use histograms to check the distributions of the variables.
 ```{r}
 nrow(stress_dep_dat) #sample size = 2505
@@ -207,22 +216,208 @@ ggplot(stress_dep_dat, aes(y3_stress_mean)) + geom_histogram() + labs(title = "Y
 summary(stress_dep_dat$y5_stress_mean)
 ggplot(stress_dep_dat, aes(y5_stress_mean)) + geom_histogram() + labs(title = "Year 5 Maternal Parenting Stress Distribution", x = "Mean Stress Score", y = "Count")
 
-
 #avg maternal parenting stress across year 1, 3, 5 
 summary(stress_dep_dat$avg_stress)
 ggplot(stress_dep_dat, aes(avg_stress)) + geom_histogram() + labs(title = "Average Maternal Parenting Stress across Year 1, 3, and 5", x = "Mean Stress Score", y = "Count")
 
 
-#for parenting stress at yr 1, 3, 5 and avg stress, all distributions are somewhat skewed to the left, with a mean about 2 ish 
-
-
 #mean depressive symptom at year 15
 summary(stress_dep_dat$dep_mean)
 ggplot(stress_dep_dat, aes(dep_mean)) + geom_histogram() + labs(title = "Year 15 Adolescent Average Depressive Symptoms Distribution", x = "Mean Depressive Symptoms Score", y = "Count")
-#mean depressive symptom has a heavily skewed distribution, most scores cluster at the lower end 
-#mean = 0.5987
 
 ```
+
+
+# Outlier Identification
+## Calculating Z Scores
+Calculate z scores for the parenting stress scores and depressive symptom scores. 
+```{r}
+stress_dep_dat$y1_stress_z <- scale(stress_dep_dat$y1_stress_mean)
+
+stress_dep_dat$y3_stress_z <- scale(stress_dep_dat$y3_stress_mean)
+
+stress_dep_dat$y5_stress_z <- scale(stress_dep_dat$y5_stress_mean)
+
+stress_dep_dat$avg_stress_z <- scale(stress_dep_dat$avg_stress)
+
+stress_dep_dat$dep_mean_z <- scale(stress_dep_dat$dep_mean)
+
+```
+
+
+## Identifying Outliers
+Scores that are more than 3 standard deviations above or below the mean will be identified as outliers.
+```{r}
+stress_dep_dat$y1_stress_outlier <- stress_dep_dat$y1_stress_z > 3 | stress_dep_dat$y1_stress_z < -3
+
+
+stress_dep_dat$y3_stress_outlier <- stress_dep_dat$y3_stress_z > 3 | stress_dep_dat$y3_stress_z < -3
+
+
+stress_dep_dat$y5_stress_outlier <- stress_dep_dat$y5_stress_z > 3 | stress_dep_dat$y5_stress_z < -3
+
+stress_dep_dat$avg_stress_outlier <- stress_dep_dat$avg_stress_z > 3 | stress_dep_dat$avg_stress_z < -3
+
+
+stress_dep_dat$dep_outlier <- stress_dep_dat$dep_mean_z > 3 | stress_dep_dat$dep_mean_z < -3
+```
+
+
+## Summarizing Outliers
+The summary function shows that there are no outliers in the maternal parenting stress scores at ages 1, 3, 5. However, there are 3 outliers in the average maternal parenting stress scores and 31 outliers in the depressive symptom scores.
+```{r}
+summary(stress_dep_dat$y1_stress_outlier)
+
+summary(stress_dep_dat$y3_stress_outlier)
+
+summary(stress_dep_dat$y5_stress_outlier)
+
+summary(stress_dep_dat$avg_stress_outlier)
+
+summary(stress_dep_dat$dep_outlier)
+```
+
+
+# Data Analysis
+## Standardizing Predictor Variables
+Standardize the four predictor variables using z scores.
+-The four predictor variables were already standardized using the scale() function in the data cleaning section. 
+
+
+## Scatterplots Before Removing Outliers
+Use scatterplots to examine the relationships between maternal parenting stress and depressive symptoms at age 15.
+```{r}
+#year 1 stress and depressive symptoms
+ggplot(stress_dep_dat, aes(y1_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 1 Maternal Parenting Stress and Depressive Symptoms at Age 15(Before Removing Outliers)", x = "Maternal Parenting Stress at Age 1", y = "Mean Depressive Symptoms Score")
+
+#year 3 stress and depressive symptoms
+ggplot(stress_dep_dat, aes(y3_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 3 Maternal Parenting Stress and Depressive Symptoms at Age 15(Before Removing Outliers)", x = "Maternal Parenting Stress at Age 3", y = "Mean Depressive Symptoms Score")
+
+#year 5 stress and depressive symptoms
+ggplot(stress_dep_dat, aes(y5_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 5 Maternal Parenting Stress and Depressive Symptoms at Age 15(Before Removing Outliers)", x = "Maternal Parenting Stress at Age 5", y = "Mean Depressive Symptoms Score")
+
+#avg stress across three waves and depressive symptoms
+ggplot(stress_dep_dat, aes(avg_stress, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Average Maternal Parenting Stress and Depressive Symptoms at Age 15(Before Removing Outliers)", x = "Average Maternal Parenting Stress", y = "Mean Depressive Symptoms Score")
+```
+
+
+## Linear Regression Before Removing Outliers
+Run four linear regression models using the same participants.
+```{r}
+#Model 1: average maternal parenting stress
+lm1<- lm(dep_mean~ avg_stress_z, data=stress_dep_dat)
+summary(lm1)
+
+#Model 2: year 1 maternal parenting stress
+lm2<- lm(dep_mean~ y1_stress_z, data=stress_dep_dat)
+summary(lm2)
+
+#Model 3: year 3 maternal parenting stress
+lm3<- lm(dep_mean~ y3_stress_z, data=stress_dep_dat)
+summary(lm3)
+
+#Model 4: year 5 maternal parenting stress
+lm4<- lm(dep_mean~ y5_stress_z, data=stress_dep_dat)
+summary(lm4)
+```
+
+
+## Results Before Removing Outliers
+Compare the absolute values of the regression coefficients from the four models to determine which predictor has the strongest linear relationship with depressive symptoms at age 15.
+```{r}
+# All four regression coefficients are positive and statistically significant (p < 0.05). Model 1 has the largest regression coefficient (0.05702) > Model 4 (0.05505) > Model 2 (0.04563) > Model 3 (0.04221).
+```
+
+Report the regression coefficients, p-values, and 95% confidence intervals for each model. We will use a significance level of p < 0.05.
+
+
+## Linear Regression After Removing Outliers
+Run the four models again after removing outliers, using the same participants across all four models.
+```{r}
+stress_dep_no_outliers<- stress_dep_dat |>
+  filter(y1_stress_outlier ==FALSE &
+         y3_stress_outlier ==FALSE &
+         y5_stress_outlier ==FALSE &
+         avg_stress_outlier ==FALSE &
+         dep_outlier==FALSE)
+nrow(stress_dep_dat)
+nrow(stress_dep_no_outliers)
+
+nrow(stress_dep_dat)-nrow(stress_dep_no_outliers)
+#after removing 34 outliers, 2471 participants remained. 
+
+stress_dep_no_outliers$avg_stress_z <-scale(stress_dep_no_outliers$avg_stress)
+stress_dep_no_outliers$y1_stress_z <-scale(stress_dep_no_outliers$y1_stress_mean)
+stress_dep_no_outliers$y3_stress_z <-scale(stress_dep_no_outliers$y3_stress_mean)
+stress_dep_no_outliers$y5_stress_z <-scale(stress_dep_no_outliers$y5_stress_mean)
+
+#model 1 without outliers
+lm5<- lm(dep_mean~ avg_stress_z,data=stress_dep_no_outliers)
+summary(lm5)
+
+#model 2 without outliers
+lm6<- lm(dep_mean~ y1_stress_z,data=stress_dep_no_outliers)
+summary(lm6)
+
+#model 3 without outliers
+lm7<- lm(dep_mean~ y3_stress_z,data=stress_dep_no_outliers)
+summary(lm7)
+
+#model 4 without outliers
+lm8<- lm(dep_mean~ y5_stress_z,data=stress_dep_no_outliers)
+summary(lm8)
+
+# All four regression coefficients decreased but remained positive and statistically significant (p < 0.05).
+```
+
+
+## Results After Removing Outliers
+Compare the results before and after removing outliers.
+```{r}
+# Before removing outliers, average maternal parenting stress had the largest regression coefficient (0.05702). After removing outliers, maternal parenting stress at age 5 had the largest regression coefficient (0.05411).
+```
+
+
+## Scatterplots After Removing Outliers
+```{r}
+#year 1 stress and depressive symptoms
+ggplot(stress_dep_no_outliers, aes(y1_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 1 Maternal Parenting Stress and Depressive Symptoms at Age 15(After Removing Outliers)", x = "Maternal Parenting Stress at Age 1", y = "Mean Depressive Symptoms Score")
+
+#year 3 stress and depressive symptoms
+ggplot(stress_dep_no_outliers, aes(y3_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 3 Maternal Parenting Stress and Depressive Symptoms at Age 15(After Removing Outliers)", x = "Maternal Parenting Stress at Age 3", y = "Mean Depressive Symptoms Score")
+
+#year 5 stress and depressive symptoms
+ggplot(stress_dep_no_outliers, aes(y5_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 5 Maternal Parenting Stress and Depressive Symptoms at Age 15(After Removing Outliers)", x = "Maternal Parenting Stress at Age 5", y = "Mean Depressive Symptoms Score")
+
+#avg stress across three waves and depressive symptoms
+ggplot(stress_dep_no_outliers, aes(avg_stress, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Average Maternal Parenting Stress and Depressive Symptoms at Age 15(After Removing Outliers)", x = "Average Maternal Parenting Stress", y = "Mean Depressive Symptoms Score")
+```
+
+
+# 95% Confidence Intervals
+## Before Removing Outliers
+```{r}
+#before removing outliers
+confint(lm1, 'avg_stress_z', level=0.95)
+confint(lm2, 'y1_stress_z', level=0.95)
+confint(lm3, 'y3_stress_z', level=0.95)
+confint(lm4, 'y5_stress_z', level=0.95)
+```
+
+
+## After Removing Outliers
+```{r}
+#after removing outliers 
+#(Reference: https://www.statology.org/confidence-interval-for-regression-coefficient-in-r/)
+confint(lm5, 'avg_stress_z', level=0.95)
+confint(lm6, 'y1_stress_z', level=0.95)
+confint(lm7, 'y3_stress_z', level=0.95)
+confint(lm8, 'y5_stress_z', level=0.95)
+
+# All 95% confidence intervals excluded zero both before and after removing outliers. The confidence intervals for all four regression coefficients became narrower after removing outliers.
+```
+
+
 
 
 #Calculate z scores for the parenting stress and depressive symptom scores. 
@@ -293,6 +488,8 @@ ggplot(stress_dep_dat, aes(y5_stress_mean, dep_mean)) + geom_point() + geom_smoo
 ggplot(stress_dep_dat, aes(avg_stress, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Average Maternal Parenting Stress and Depressive Symptoms at Age 15", x = "Mean Parenting Stress", y = "Mean Depressive Symptoms Score")
 ```
 
+## Linear Regression Before Removing Outliers
+
 Run four linear regression models using the same participants.
 ```{r}
 #Model 1: average maternal parenting stress
@@ -311,24 +508,8 @@ summary(lm3)
 lm4<- lm(dep_mean~ y5_stress_z, data=stress_dep_dat)
 summary(lm4)
 ```
-```{r}
-#Model 1: average maternal parenting stress
-lm1<- lm(dep_mean_z~ avg_stress_z, data=stress_dep_dat)
-summary(lm1)
 
-#Model 2: year 1 maternal parenting stress
-lm2<- lm(dep_mean_z~ y1_stress_z, data=stress_dep_dat)
-summary(lm2)
 
-#Model 3: year 3 maternal parenting stress
-lm3<- lm(dep_mean_z~ y3_stress_z, data=stress_dep_dat)
-summary(lm3)
-
-#Model 4: year 5 maternal parenting stress
-lm4<- lm(dep_mean_z~ y5_stress_z, data=stress_dep_dat)
-summary(lm4)
-```
-- use z score variables for both predictor and outcome or only for predictor?
 
 Compare the absolute values of the regression coefficients from the four models to determine which predictor has the strongest linear relationship with depressive symptoms at age 15.
 -All four regression coefficients are positive and statistically significant (p < 0.05). 
@@ -374,8 +555,52 @@ summary(lm8)
 #Before removing outliers, average maternal parenting stress had the largest regression coefficient (0.05702). After removing outliers, maternal parenting stress at age 5 had the largest regression coefficient (0.05411).
 ```
 
-Next steps for Step H
--We will calculate the 95% confidence intervals for the regression coefficients.
+
+## Results After Removing Outliers
+Compare the results before and after removing outliers.
+```{r}
+# Before removing outliers, average maternal parenting stress had the largest regression coefficient (0.05702). After removing outliers, maternal parenting stress at age 5 had the largest regression coefficient (0.05411).
+```
+
+
+## Scatterplots After Removing Outliers
+```{r}
+#year 1 stress and depressive symptoms
+ggplot(stress_dep_no_outliers, aes(y1_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 1 Maternal Parenting Stress and Depressive Symptoms at Age 15(After Removing Outliers)", x = "Maternal Parenting Stress at Age 1", y = "Mean Depressive Symptoms Score")
+
+#year 3 stress and depressive symptoms
+ggplot(stress_dep_no_outliers, aes(y3_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 3 Maternal Parenting Stress and Depressive Symptoms at Age 15(After Removing Outliers)", x = "Maternal Parenting Stress at Age 3", y = "Mean Depressive Symptoms Score")
+
+#year 5 stress and depressive symptoms
+ggplot(stress_dep_no_outliers, aes(y5_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 5 Maternal Parenting Stress and Depressive Symptoms at Age 15(After Removing Outliers)", x = "Maternal Parenting Stress at Age 5", y = "Mean Depressive Symptoms Score")
+
+#avg stress across three waves and depressive symptoms
+ggplot(stress_dep_no_outliers, aes(avg_stress, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Average Maternal Parenting Stress and Depressive Symptoms at Age 15(After Removing Outliers)", x = "Average Maternal Parenting Stress", y = "Mean Depressive Symptoms Score")
+```
+
+
+# 95% Confidence Intervals
+## Before Removing Outliers
+```{r}
+#before removing outliers
+confint(lm1, 'avg_stress_z', level=0.95)
+confint(lm2, 'y1_stress_z', level=0.95)
+confint(lm3, 'y3_stress_z', level=0.95)
+confint(lm4, 'y5_stress_z', level=0.95)
+```
+
+
+## After Removing Outliers
+```{r}
+#after removing outliers 
+#(Reference: https://www.statology.org/confidence-interval-for-regression-coefficient-in-r/)
+confint(lm5, 'avg_stress_z', level=0.95)
+confint(lm6, 'y1_stress_z', level=0.95)
+confint(lm7, 'y3_stress_z', level=0.95)
+confint(lm8, 'y5_stress_z', level=0.95)
+
+# All 95% confidence intervals excluded zero both before and after removing outliers. The confidence intervals for all four regression coefficients became narrower after removing outliers.
+```
 
 
 
