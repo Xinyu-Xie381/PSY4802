@@ -1,7 +1,7 @@
 ---
-title: "PSY 4802- Pretest Fall 2026"
+title: "PSY 4802- Quiz 5"
 author: "Xinyu Xie"
-date: "2026-09-15"
+date: "2026-12-10"
 output: html_document
 ---
 
