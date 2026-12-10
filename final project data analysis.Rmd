@@ -288,17 +288,18 @@ Standardize the four predictor variables using z scores.
 Use scatterplots to examine the relationships between maternal parenting stress and depressive symptoms at age 15.
 ```{r}
 #year 1 stress and depressive symptoms
-ggplot(stress_dep_dat, aes(y1_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 1 Maternal Parenting Stress and Depressive Symptoms at Age 15(Before Removing Outliers)", x = "Maternal Parenting Stress at Age 1", y = "Mean Depressive Symptoms Score")
+ggplot(stress_dep_dat, aes(y1_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 1 Maternal Parenting Stress and Depressive Symptoms at Age 15(Before Removing Outliers)", x = "Maternal Parenting Stress at Age 1", y = "Mean Depressive Symptoms Score") + theme(text = element_text(family = "serif", size = 18)) 
 
 #year 3 stress and depressive symptoms
-ggplot(stress_dep_dat, aes(y3_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 3 Maternal Parenting Stress and Depressive Symptoms at Age 15(Before Removing Outliers)", x = "Maternal Parenting Stress at Age 3", y = "Mean Depressive Symptoms Score")
+ggplot(stress_dep_dat, aes(y3_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 3 Maternal Parenting Stress and Depressive Symptoms at Age 15(Before Removing Outliers)", x = "Maternal Parenting Stress at Age 3", y = "Mean Depressive Symptoms Score") + theme(text = element_text(family = "serif", size = 18)) 
 
 #year 5 stress and depressive symptoms
-ggplot(stress_dep_dat, aes(y5_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 5 Maternal Parenting Stress and Depressive Symptoms at Age 15(Before Removing Outliers)", x = "Maternal Parenting Stress at Age 5", y = "Mean Depressive Symptoms Score")
+ggplot(stress_dep_dat, aes(y5_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 5 Maternal Parenting Stress and Depressive Symptoms at Age 15(Before Removing Outliers)", x = "Maternal Parenting Stress at Age 5", y = "Mean Depressive Symptoms Score") + theme(text = element_text(family = "serif", size = 18)) 
 
 #avg stress across three waves and depressive symptoms
-ggplot(stress_dep_dat, aes(avg_stress, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Average Maternal Parenting Stress and Depressive Symptoms at Age 15(Before Removing Outliers)", x = "Average Maternal Parenting Stress", y = "Mean Depressive Symptoms Score")
+ggplot(stress_dep_dat, aes(avg_stress, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Average Maternal Parenting Stress and Depressive Symptoms at Age 15(Before Removing Outliers)", x = "Average Maternal Parenting Stress", y = "Mean Depressive Symptoms Score") + theme(text = element_text(family = "serif", size = 18))
 ```
+
 
 
 ## Linear Regression Before Removing Outliers
@@ -381,16 +382,16 @@ Compare the results before and after removing outliers.
 ## Scatterplots After Removing Outliers
 ```{r}
 #year 1 stress and depressive symptoms
-ggplot(stress_dep_no_outliers, aes(y1_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 1 Maternal Parenting Stress and Depressive Symptoms at Age 15(After Removing Outliers)", x = "Maternal Parenting Stress at Age 1", y = "Mean Depressive Symptoms Score")
+ggplot(stress_dep_no_outliers, aes(y1_stress_mean, dep_mean)) + geom_jitter(width = 0.03, height = 0.02, alpha = 0.25) + geom_smooth(method = "lm", linewidth = 1.6) + labs(x = "Maternal Parenting Stress at Age 1", y = "Mean Depressive Symptoms Score") + theme_classic() + theme(text = element_text(family = "serif", size = 18)) 
 
 #year 3 stress and depressive symptoms
-ggplot(stress_dep_no_outliers, aes(y3_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 3 Maternal Parenting Stress and Depressive Symptoms at Age 15(After Removing Outliers)", x = "Maternal Parenting Stress at Age 3", y = "Mean Depressive Symptoms Score")
+ggplot(stress_dep_no_outliers, aes(y3_stress_mean, dep_mean)) + geom_jitter(width = 0.03, height = 0.02, alpha = 0.25) + geom_smooth(method = "lm") + labs(title = "Association between Year 3 Maternal Parenting Stress and Depressive Symptoms at Age 15", x = "Maternal Parenting Stress at Age 3", y = "Mean Depressive Symptoms Score") + theme(text = element_text(family = "serif", size = 18)) + theme_classic() + theme(text = element_text(family = "serif", size = 18)) 
 
 #year 5 stress and depressive symptoms
-ggplot(stress_dep_no_outliers, aes(y5_stress_mean, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Year 5 Maternal Parenting Stress and Depressive Symptoms at Age 15(After Removing Outliers)", x = "Maternal Parenting Stress at Age 5", y = "Mean Depressive Symptoms Score")
+ggplot(stress_dep_no_outliers, aes(y5_stress_mean, dep_mean)) + geom_jitter(width = 0.03, height = 0.02, alpha = 0.25) + geom_smooth(method = "lm") + labs(title = "Association between Year 5 Maternal Parenting Stress and Depressive Symptoms at Age 15", x = "Maternal Parenting Stress at Age 5", y = "Mean Depressive Symptoms Score") + theme(text = element_text(family = "serif", size = 18)) + theme_classic() + theme(text = element_text(family = "serif", size = 18)) 
 
 #avg stress across three waves and depressive symptoms
-ggplot(stress_dep_no_outliers, aes(avg_stress, dep_mean)) + geom_point() + geom_smooth(method = "lm") + labs(title = "Association between Average Maternal Parenting Stress and Depressive Symptoms at Age 15(After Removing Outliers)", x = "Average Maternal Parenting Stress", y = "Mean Depressive Symptoms Score")
+ggplot(stress_dep_no_outliers, aes(avg_stress, dep_mean)) + geom_jitter(width = 0.03, height = 0.02, alpha = 0.25) + geom_smooth(method = "lm") + labs(title = "Association between Average Maternal Parenting Stress and Depressive Symptoms at Age 15", x = "Average Maternal Parenting Stress", y = "Mean Depressive Symptoms Score") + theme(text = element_text(family = "serif", size = 18)) + theme_classic() + theme(text = element_text(family = "serif", size = 18)) 
 ```
 
 
