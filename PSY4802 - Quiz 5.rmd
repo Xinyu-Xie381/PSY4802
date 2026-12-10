@@ -119,7 +119,7 @@ data(mtcars)
 
 9) describe the data in the mtcars dataset
 
-**It is in the wide format because each item takes up only a row. **
+**It is in the wide format because each car takes up only a row. **
 
 10) What kind of variable is present in the am column? How do you know? 
 
@@ -127,11 +127,8 @@ data(mtcars)
 
 11) how many values are in the dataset? 
 ```{r}
-nrow(mtcars)
-colnames(mtcars)
-32 *11
+nrow(mtcars)*length(mtcars)
 ```
-
 
 **There are 352 values in the dataset. **
 
@@ -139,19 +136,19 @@ colnames(mtcars)
 
 ```{r}
 library(ggplot2)
-ggplot(mtcars, aes(mpg, hp)) + geom_point() + theme_classic()
+ggplot(mtcars, aes(mpg, hp)) + geom_point() + theme_classic() + labs(title = "Association between HP and MPG in mtcars Dataset")
 ```
 
 13) Add a regression line to your graph in 12
 
 ```{r}
-ggplot(mtcars, aes(mpg, hp)) + geom_point() + geom_smooth(method = "lm") + theme_classic()
+ggplot(mtcars, aes(mpg, hp)) + geom_point() + geom_smooth(method = "lm") + theme_classic()+ labs(title = "Association between HP and MPG in mtcars Dataset")
 ```
 
 14) create a bar graph of the gear column
 
 ```{r}
-ggplot(mtcars, aes(gear)) + geom_bar() + theme_classic()
+ggplot(mtcars, aes(gear)) + geom_bar() + theme_classic() + labs(title = "Number of Cars by Number of Forward Gears")
 ```
 
 15) open the chickweight dataset
